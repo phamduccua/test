@@ -40,3 +40,6 @@ plans/
 
 # Dữ liệu trung gian khi nướng lightmap (npm run lightmap)
 .lightmap/
+
+# Công cụ tải cục bộ (Blender portable)
+.tools/

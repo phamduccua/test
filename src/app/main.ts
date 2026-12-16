@@ -1,17 +1,59 @@
-import './styles/app.css'
-import { freeLabModule } from '../lab/index'
-import { mountUi } from '../ui/index'
-import { devScene } from './devScene'
-import { createHost } from './host'
+import './styles.css'
+import { createLabAssetLoader } from '../engine/gltfLoader'
+import { WebGPUEngine } from '../engine/WebGPUEngine'
+import { ChemLabScene } from '../lab/ChemLabScene'
+import { PhysicsWorld } from '../physics/PhysicsWorld'
+import { LabUI } from '../ui/LabUI'
 
-const root = document.getElementById('app')
-if (!root) throw new Error('#app missing')
-root.replaceChildren()
-root.className = 'fixed inset-0'
-const host = createHost(root)
-const q = new URLSearchParams(location.search)
-// ?scene=dev: cảnh thử kit (chặng 0); mặc định: phòng lab. ?mode=ui: giao diện với dữ liệu mẫu; ?mode=showroom: phòng trưng bày.
-const mode = q.get('mode')
-if (mode !== 'showroom' && q.get('scene') !== 'dev') mountUi(root, host, mode)
-void host.run(q.get('scene') === 'dev' ? devScene : freeLabModule)
-if (import.meta.env.DEV) Object.assign(window, { __host: host })
+async function bootstrap() {
+  const app = document.getElementById('app')
+  if (!app) throw new Error('Missing #app root element')
+
+  const viewport = document.createElement('div')
+  viewport.className = 'w-full h-full relative'
+  const hudRoot = document.createElement('div')
+  app.append(viewport, hudRoot)
+
+  const engine = new WebGPUEngine(viewport)
+  let scene: ChemLabScene | null = null
+
+  const ui = new LabUI(hudRoot, {
+    onCameraPreset: (preset) => engine.setCameraPose(preset.pose),
+    onToggleBurner: () => scene?.toggleBurner(),
+    onPhysicsDrop: () => scene?.dropSelectedWithPhysics(),
+    onClearVessel: () => scene?.clearSelectedVessel(),
+    onResetAll: () => scene?.resetAll(),
+    onRunDemo: (demoId) => scene?.runDemoExperiment(demoId),
+    onSetPourVolume: (ml) => scene?.setPourVolumeMl(ml),
+    onToggleMute: () => scene?.toggleMute(),
+  })
+
+  try {
+    ui.setLoading('Đang khởi tạo WebGPU Renderer & TSL PostProcessing…')
+    await engine.init()
+
+    ui.setLoading('Đang khởi tạo động cơ vật lý Rapier 3D…')
+    const physics = new PhysicsWorld()
+    await physics.init()
+
+    ui.setLoading('Đang nạp mô hình Blender Cycles GLB (nén Draco)…')
+    const loader = createLabAssetLoader(engine.renderer)
+    scene = new ChemLabScene(engine, loader, physics, (snap) => ui.updateLab(snap))
+    await scene.init()
+
+    engine.start(
+      (dt) => {
+        physics.step(dt)
+        scene?.update(dt)
+      },
+      (stats) => ui.updateStats(stats),
+    )
+
+    ui.setLoading(null)
+  } catch (err) {
+    console.error('[ChemLab] Bootstrap error:', err)
+    ui.setLoading(`Lỗi khởi tạo: ${err instanceof Error ? err.message : String(err)}`)
+  }
+}
+
+void bootstrap()
