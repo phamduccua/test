@@ -43,3 +43,6 @@ plans/
 
 # Công cụ tải cục bộ (Blender portable)
 .tools/
+
+# Ảnh tham khảo .webp (giữ cục bộ)
+*.webp
