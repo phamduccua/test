@@ -1,110 +1,101 @@
-# Phòng thí nghiệm Hóa học 3D (Hóa 10)
+# Phòng thí nghiệm Hóa – Sinh 3D
 
-Phòng thí nghiệm ảo đi lại tự do: học sinh đi trong phòng, tự lấy hóa chất và dụng cụ trên kệ, rót, nhỏ, đun, thử khí… Mọi thao tác được một **bộ máy hóa học theo quy luật** phán xét. Bộ máy không chạy theo kịch bản: hai axit đổ vào nhau thì báo "không xảy ra phản ứng" kèm lý do; muối + axit không tạo kết tủa, khí hay chất điện li yếu cũng vậy. Có phản ứng thì hiện hiện tượng, phương trình đã cân bằng và cảnh báo an toàn.
-
-Phạm vi: Hóa 10 (GDPT 2018) trên nền kiến thức lớp 9. Không có bài học theo bước: đây là phòng **thí nghiệm tự do**.
+Phòng thí nghiệm ảo dựng theo ảnh `docs/reference/anh_phong.jpg`. Học sinh tự cầm chai, rót, nhỏ, xúc, khuấy, đun và soi kính hiển vi. Hiện tượng hóa học do một **bộ máy tính theo quy luật** quyết định (lượng chất, nồng độ, tốc độ, nhiệt), không phải kịch bản dựng sẵn.
 
 ## Chạy
 
+Cần Node 20 trở lên và trình duyệt có WebGPU hoặc WebGL 2 (Chrome, Edge).
+
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm test           # vitest: bộ máy hóa học (ca vàng), bày đồ, đặt đồ, gộp mesh, lõi hóa học của phòng
-npm run typecheck
-npm run build      # ra dist/ (trang tĩnh, ~11 MB gồm âm thanh)
+npm run dev        # mở địa chỉ hiện trên màn hình
+npm test
+npm run build      # kiểm tra kiểu rồi xuất trang tĩnh ra dist/
 npm run preview    # chạy thử dist/
-npm run chem -- mix "HCl 1M 10mL" "Na2CO3 0.5M 10mL"   # hỏi bộ máy từ dòng lệnh
-
-# Kiểm tra trên trình duyệt thật (cần `npm run dev` đang chạy; dùng Chrome/Edge có sẵn, đặt CHROME_PATH nếu ở chỗ khác)
-npm run sweep      # quét đặt đồ toàn phòng + đinh vào mọi loại bình + Làm lại; mã thoát 1 nếu có lỗi
-npm run shots      # chụp 6 góc đối chiếu ảnh mẫu vào docs/screens/ + đo khung hình (thêm: -- medium 1600 900)
+npm run chem -- mix "HCl 1M 10mL" "Na2CO3 0.5M 10mL"   # hỏi bộ máy hóa học từ dòng lệnh
 ```
 
-### Lightmap (ánh sáng nướng sẵn)
+## Cách dùng
 
-Phần tĩnh của phòng (tường, sàn, trần, thân tủ, mặt bàn, kệ) có lightmap nướng bằng Blender Cycles: ánh sáng **gián tiếp** (ánh dội giữa các bề mặt, che khuất mềm ở góc, gầm, khe tủ). Ánh sáng trực tiếp và bóng đổ vẫn tính thời gian thực. Tệp đã nướng nằm trong `public/lightmap/` (atlas 2048 px), tự gắn ở nấc medium/high; `?nolightmap` để so sánh, `?lmgain=0.15` để chỉnh độ mạnh.
+| Thao tác | Kết quả |
+|---|---|
+| Kéo chai, lọ, cốc lên bình khác (hoặc bấm vật rồi bấm bình) | Rót theo "Lượng rót", nhỏ chỉ thị, xúc chất rắn |
+| Đang kéo bình hoặc chai, giữ Shift (hay chuột phải) rồi rê ngang, hoặc lăn chuột | Tự nghiêng để rót: nghiêng nhiều chảy mạnh, nhả Shift là dựng thẳng (lăn chuột thì lăn ngược lại) |
+| Kéo khăn qua vũng, hoặc bấm vào vũng | Lau; đưa khăn vào chậu để giặt |
+| Gõ số vào ô "Lượng rót" | Rót đúng số đó, 0,5–250 mL (ống nghiệm tối đa 10 mL mỗi lần) |
+| Kéo cốc, bình tam giác lên kiềng; kéo hộp diêm vào đèn | Đặt lên đun; châm đèn Bunsen |
+| Kéo nút hoặc đũa lên miệng bình | Đậy; khuấy |
+| Kéo ống nghiệm vào giá | Cắm vào lỗ trống gần con trỏ nhất |
+| Kéo bình vào chậu rửa, hoặc nút "Đổ bỏ và rửa" | Đổ bỏ, tráng bằng nước vòi, trả về chỗ |
+| Kéo tiêu bản lên kính hiển vi, hoặc bấm vào tiêu bản | Soi tiêu bản |
+| Kéo ghế; bấm ghế hoặc phím C | Dời ghế; ngồi xuống, đứng dậy |
+| Phím H hoặc "Ẩn giao diện" | Ẩn hết nút và bảng để xem cả phòng |
+| Phím G, B, R, Esc | Thả rơi, bật/tắt đèn, đặt lại, trả đồ về chỗ |
 
-**Đổi bố trí hay nội thất phòng thì nướng lại** (mesh không khớp số đỉnh sẽ bị bỏ qua và in cảnh báo trên console):
+Khi cầm một vật, **vòng xanh** hiện ở mọi nơi dùng được, vòng xanh đậm là chỗ sẽ nhận nếu thả tay; **vòng đỏ** là không được, lý do ghi ở góc dưới. Kéo vật ra sát mép màn hình thì góc nhìn tự lia theo.
+
+**Chất lỏng**
+
+- Bình nghiêng tới đâu chảy tới đó theo hình dạng thật: cốc chứa 100 mL phải nghiêng khoảng 62° mới chảy, bình tam giác khoảng 85°. Bình đậy nút thì không chảy.
+- Rót trượt, rót quá miệng hay làm đổ bình thì chất lỏng thành vũng trên bàn. Vũng bị thành bục chặn lại, chảy qua mép thì rơi xuống mặt dưới, vẫn phản ứng với chất đổ thêm vào.
+- Chất vừa rót để lại vệt màu tại chỗ rơi rồi tan dần; khuấy thì đều sau vài giây. Kết tủa đang lơ lửng chảy theo khi rót, đã lắng thì ở lại đáy.
+
+## Nội dung
+
+**Thí nghiệm mẫu Hóa** (định nghĩa ở `src/lab/data/demos.ts`)
+
+| Thí nghiệm | Lượng chất | Hiện tượng |
+|---|---|---|
+| Trung hòa | 50 mL NaOH 0,1M + phenolphtalein, rót dần 50 mL HCl 0,1M | Hồng cho tới khi đủ 50 mL thì mất màu, pH 7 |
+| Kết tủa PbI₂ | 25 mL Pb(NO₃)₂ 0,1M + 50 mL KI 0,1M | Vàng tươi đục cả cốc, lắng dần |
+| Xúc tác MnO₂ | 50 mL H₂O₂ 3% + 0,2 g MnO₂ | Sủi O₂ mạnh rồi yếu dần, ấm lên, MnO₂ còn nguyên |
+| Kẽm và axit | 50 mL HCl 1M + 0,5 g Zn | Bọt H₂ từ mặt kẽm, dung dịch không màu, hơi ấm |
+
+**Sinh học:** 6 tiêu bản (biểu bì hành tím, niêm mạc miệng, khí khổng, nguyên phân, nấm men, máu) vẽ đúng tỉ lệ micromet, vật kính 4×/10×/40×, ốc tiêu cự, độ sáng. Vặn ốc hay đổi vật kính trên bảng thì ốc, mâm vật kính và bàn kính trên mô hình 3D cũng chuyển động theo. Kéo hình để dời lam kính; ảnh qua kính lộn ngược nên lam kính trên mô hình đi ngược chiều kéo, như kính thật. Lăn chuột để phóng to ảnh.
+
+| Tiêu bản | Chuyển động (vật kính 40×) |
+|---|---|
+| Biểu bì hành | Hạt trôi theo dòng tế bào chất; co và phản co nguyên sinh khi nhỏ NaCl 10% / nước cất |
+| Niêm mạc miệng | Vi khuẩn rung Brown, biên độ tính theo Stokes – Einstein |
+| Khí khổng | Đóng trong NaCl 10%, mở lại trong nước cất (thấy từ 10×) |
+| Nấm men | Rung, trôi theo thời gian thật; nảy chồi nhanh 120 lần |
+| Nguyên phân, máu | Tiêu bản nhuộm là tế bào đã chết nên đứng yên; bấm "Diễn biến một tế bào" hoặc "Máu tươi" để xem chuyển động |
+
+## Mức hình ảnh
+
+Mặc định là **Cao nhất**; máy chậm được gợi ý đổi chứ không bị tự hạ. Đổi ở ô "Hình ảnh" hoặc `?q=low|medium|high`.
+
+Đo trên Intel UHD 630, Chrome, cửa sổ 1536 px, góc nhìn bàn thí nghiệm khi vẽ liên tục:
+
+| Mức | Thời gian mỗi khung | Khoảng FPS |
+|---|---|---|
+| Cao nhất | 75 ms | 13 |
+| Vừa | 30 ms (đo ở góc toàn phòng) | 33 |
+| Nhẹ | 18 ms | 55 |
+
+Khi cảnh đứng yên, ứng dụng ngừng vẽ nên không tốn GPU.
+
+## Dựng lại mô hình 3D
+
+Mô hình đã dựng sẵn trong `public/models/`. Chỉ chạy lại khi sửa `tools/blender/*.py` hoặc `src/lab/data/layout.json`; cần Blender 4.5 (đặt biến `BLENDER` hoặc giải nén vào `.tools/`).
 
 ```bash
-npm run dev                                   # cửa sổ khác
-BLENDER="C:/đường/dẫn/blender.exe" npm run lightmap               # 2048 px, 64 mẫu: ~6–7 phút trên CPU
-BLENDER=... npm run lightmap -- --size 1024 --samples 16          # bản thử nhanh (~1 phút)
+npm run assets -- props                                # ~1 phút
+npm run assets -- room --size 2048 --samples 32        # ~5 phút
 ```
 
-Cần Blender 4.x (bản zip chạy ngay, không cần cài). Quy trình: `scripts/lightmap/export.mjs` (trình duyệt xuất mesh tĩnh + vật che + vị trí đèn) → `scripts/lightmap/bake.py` (Blender: mở UV chung một atlas, nướng, khử nhiễu OIDN) → `src/lab/lightmap.ts` gắn lúc chạy.
+## Tài liệu thêm
 
-`dist/` là trang tĩnh, đặt ở gốc tên miền vì âm thanh nạp từ `/api/assets/lab3d/audio/`.
-
-### Cờ trên URL
-
-| Cờ | Ý nghĩa |
-|---|---|
-| `?q=low\|medium\|high` | Chất lượng hình (mặc định tự đoán: GPU tích hợp → medium; cũng chọn được ở "Hình" trên thanh công cụ) |
-| `?fixedres` | Tắt độ phân giải động (nấc medium/low tự hạ độ phân giải khi < 28 khung/s) |
-| `?mode=ui` | Xem thử giao diện với kết quả thật của bộ máy (không ghi đè sổ đã lưu) |
-| `?mode=debug` | Nhãn vật thể + bảng số liệu (F3) |
-| `?mode=blockout` | Phòng khối xám (chặng 2) |
-| `?mode=showroom&batch=furniture\|fixtures\|safety\|glassware\|apparatus\|reagents\|all` | Phòng trưng bày từng nhóm đồ |
-| `?scene=dev` | Cảnh thử kit |
-
-Phím: W A S D đi, kéo chuột nhìn, Q trả đồ, E xem nhãn, F5 điểm nhìn nhanh, F4 bay, F3 số liệu. Toàn bộ thao tác nằm trong nút **?** trên thanh công cụ.
-
-## Kiến trúc
-
-```
-src/chem/          Bộ máy hóa học thuần TS (không three, không DOM) – xem src/chem/README.md
-src/content/       chem.json (chất, độ tan, dãy hoạt động, thế điện cực, động học…), chem-text.json (lời giải thích)
-src/lab/           Phòng 3D
-  layout.ts          mặt bằng, toạ độ thật (1 đơn vị = 1 dm), điểm xuất phát, điểm nhìn
-  room/              dựng phòng, bày đồ (population.ts), gộp mesh
-  builders/          nội thất, thiết bị an toàn, dụng cụ (bọc kit, gắn ObjectMeta: bề mặt, ổ cắm, phần mở được, bình chứa)
-  interact/          cầm – đặt – cắm ổ – trượt – mở cánh tủ – đẩy xe; móc InteractionHooks cho hóa học
-  chem/core.ts       lõi hóa học của phòng (thuần, có test): nội dung bình, "dùng A lên B" = rót/nhỏ/xúc/thả, đun, động học, que đóm, dấu X, dẫn khí
-  chem/scene.ts      nối lõi vào 3D: chất lỏng, bột, bọt, kết tủa, khí màu, âm, đèn cồn/Bunsen, nhiệt kế, đồng hồ, ống dẫn khí
-  lighting.ts        đèn, bóng nắng bám người chơi, môi trường chụp từ chính phòng (PMREM), lọc bất đẳng hướng
-  post.ts            hậu kỳ: AO (N8AO), bloom, tone mapping Neutral, SMAA; độ phân giải động
-  lod.ts, optimize.ts  LOD 3 mức (nấc cao giữ bản chi tiết tới 20 dm), gộp draw call
-  materials.ts, textures/   vật liệu; texture bề mặt tự sinh lặp liền (surface.ts); biển báo/poster/bảng tuần hoàn
-  interact/placement.ts  quyết định đặt đồ thuần (decidePlace: ổ cắm, đường ngắm, vùng cấm, chỗ trống) – dùng cho cả thao tác và gợi ý
-src/ui/            Giao diện DOM + Tailwind: thanh công cụ, màn hình bắt đầu, bảng kết quả, sổ thí nghiệm (lưu localStorage), thẻ chất, HUD
-src/vendor/lab3d/  Kit 3D chép từ STEM SmartLab (đồ thủy tinh, chất lỏng, hiệu ứng, cử chỉ, âm thanh, hậu kỳ)
-src/app/           Engine host thay cho SimHost React của kit
-```
-
-**Nguyên tắc:** 3D không bao giờ chọn hiện tượng theo tên cặp chất. Mọi hiệu ứng (bọt, kết tủa, đổi màu, khí màu, nóng lên) vẽ từ `ReactionResult.phenomena` và sự kiện động học của bộ máy.
-
-### Kit `src/vendor/lab3d`
-
-Chép từ `sach_dien_tu/Frontend/src/kit/lab3d` bằng `npm run sync-kit` (`scripts/sync-kit.sh`). Script này bỏ phần React, bỏ địa lý/lịch sử không dùng, và sửa `assets.ts` để âm thanh nạp từ `public/api/assets/lab3d/`. `react` được trỏ sang `src/vendor/react-shim.ts` (đủ cho các store zustand của kit). Không sửa tay trong `src/vendor/`: sửa ở repo gốc rồi chạy lại `sync-kit`.
-
-## Thêm chất
-
-1. Thêm chất vào `src/content/chem.json` → `species` (công thức, tên Việt/Anh, loại, pha, ion, độ mạnh, màu, nguy hiểm). Muối/bazơ mới cần ion đã có trong bảng tính tan. Kim loại cần có trong dãy hoạt động. Chất oxi hóa cần có trong bảng thế điện cực.
-2. Viết lời giải thích mới (nếu có) vào `src/content/chem-text.json`.
-3. Thêm ca vàng vào `tests/chem/`, chạy `npm test`.
-4. Bày chai trong phòng: thêm vào `src/lab/room/population.ts`, vd. `{ species: 'KNO3', conc: 0.5 }` trong một hàng `row(...)`. Màu dung dịch tự lấy từ bộ máy.
-
-## Hiệu năng (đo thật: Intel UHD 630, Chrome, 1600×900, 6 góc đối chiếu – `npm run shots`)
-
-| Nấc | Khung/s | Ghi chú |
-|---|---|---|
-| high | 9–17 | đủ độ phân giải, AO đầy đủ, bóng 4096; dành cho card rời |
-| medium (mặc định với GPU tích hợp) | 27–38 | độ phân giải tự hạ còn ×0,6–0,7 |
-| low (390×844, cỡ điện thoại) | 60 | không bóng, không hậu kỳ |
-
-Card tích hợp nghẽn ở số điểm ảnh phải tô (giảm nửa độ phân giải → khung hình ×2,5); thêm/bớt AO, khúc xạ kính chỉ đổi 2–3 khung/s.
-Bộ máy hóa học mỗi bước, 6 ống đang sủi: 0,72 ms.
+- [docs/architecture.md](docs/architecture.md): cấu trúc thư mục, luồng dữ liệu, lý do các quyết định kỹ thuật
+- [src/chem/README.md](src/chem/README.md): bộ máy hóa học và cách thêm chất
 
 ## Giới hạn đã biết
 
-- Mới đo trên một máy (Intel UHD 630); chưa đo card rời và điện thoại thật (có nút ▲▼◀▶ và chạm/giữ cho cảm ứng).
-- Lightmap chỉ có ánh sáng gián tiếp cho phần tĩnh; cánh tủ, ngăn kéo, đồ trên bàn không có lightmap (dùng AO màn hình). Lòng cửa gió trên trần hơi sáng hơn thật.
-- Nấc medium/low: từ ≈ 9 dm bình dùng bản LOD xa (thấy màu dung dịch, không thấy bọt/kết tủa đang rơi); nấc high giữ bản chi tiết tới 20 dm.
-- Lượng rót cố định theo bình nhận (ống nghiệm 2 mL, cốc nhỏ 10 mL, cốc lớn 25 mL); rót nhiều lần để thêm.
-- Chưa có thu khí bằng đẩy nước, buret chuẩn độ, đồ thị theo thời gian, bể ổn nhiệt.
-- Hữu cơ, điện hóa và Hóa 11/12 chưa có luật.
+- Mới đo trên một máy (Intel UHD 630); chưa thử card rời và điện thoại.
+- Đun và phản ứng chậm được tăng tốc so với thật để kịp quan sát trong giờ học; nước sôi không cạn bớt.
+- Chất lỏng không phải mô phỏng thủy động lực: mặt thoáng luôn phẳng (không sóng sánh), vệt loang là hình vẽ theo mức độ trộn, vũng loang theo hình sao quanh chỗ rơi với bề dày 2 mm.
+- Vũng không khô đi và không thấm; chất lỏng đổ lên lưới, giá ống nghiệm được coi là chảy thẳng xuống bàn. Đổ nước vào đèn đang cháy không làm tắt đèn.
+- Vũng dùng màu trong suốt và lớp phản chiếu chứ không khúc xạ, vì vật khúc xạ không nhìn thấy nhau qua thành cốc.
+- Hình tiêu bản là hình vẽ theo kích thước thật, không phải ảnh chụp.
 
-## Bản quyền âm thanh
-
-Âm thanh trong `public/api/assets/lab3d/audio/` đều là CC0, nguồn ghi trong `ATTRIBUTION.md` cùng thư mục.
+Âm thanh đều là CC0, nguồn ghi trong `public/audio/ATTRIBUTION.md`.

@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "chem": "tsx scripts/chem-cli.ts",
-    "blender:build": "node scripts/blender/run.mjs"
+    "chem": "tsx tools/chem-cli.ts",
+    "assets": "node tools/blender/build.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.12.0",

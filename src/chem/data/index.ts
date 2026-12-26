@@ -1,4 +1,4 @@
-import raw from '../../content/chem.json'
+import raw from '../content/chem.json'
 import type { Hazard, IonSpec, Phase, Solubility, Species, SpeciesClass } from '../model/types'
 import { molarMassOf, parseIon } from '../util/formula'
 

@@ -1,4 +1,4 @@
-import definition from '../content/chem-text.json'
+import definition from './content/chem-text.json'
 
 const TEXT = definition as Record<string, string>
 

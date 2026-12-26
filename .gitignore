@@ -45,4 +45,5 @@ plans/
 .tools/
 
 # Ảnh tham khảo .webp (giữ cục bộ)
-*.webp
+/docs/reference/*.webp
+*.txt

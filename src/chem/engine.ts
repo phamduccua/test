@@ -75,7 +75,8 @@ export function runEngine(m0: Mixture, cond: Conditions, o: RunOptions = {}): Re
       if (firstMisses === null) firstMisses = found.flatMap((f) => f.misses)
       const c: Candidate | undefined = found
         .flatMap((f) => f.candidates)
-        .find((x) => !done.has(x.key) && !(x.kind === 'kinetic' && m.kinetic?.[x.key]))
+        // Cùng một quá trình nhưng điều kiện khác (H2O2 đang tự phân hủy rồi mới thêm MnO2) vẫn là hiện tượng mới
+        .find((x) => !done.has(x.key) && !(x.kind === 'kinetic' && m.kinetic?.[x.key]?.equation.text === x.equation?.text))
       if (!c) break
       done.add(c.key)
       if (c.kind === 'dissolve') {
@@ -111,7 +112,7 @@ export function runEngine(m0: Mixture, cond: Conditions, o: RunOptions = {}): Re
       }
       if (c.kind === 'kinetic') {
         m = cloneMixture(m)
-        m.kinetic = { ...(m.kinetic ?? {}), [c.key]: { rate: c.rate!, equation: eq, progress: 0, extent: 0, deltaH: c.deltaH } }
+        m.kinetic = { ...(m.kinetic ?? {}), [c.key]: { rate: c.rate!, equation: eq, progress: 0, extent: m.kinetic?.[c.key]?.extent ?? 0, deltaH: c.deltaH } }
         kinetic = true
         const r = rateOf(c.key, m)
         for (const t of eq.products)
