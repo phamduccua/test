@@ -9,6 +9,7 @@ import { LabScene } from '../lab/LabScene'
 import { PhysicsWorld } from '../physics/PhysicsWorld'
 import { LabUI } from '../ui/LabUI'
 import { MicroscopePanel } from '../ui/MicroscopePanel'
+import { TouchMove } from '../ui/TouchMove'
 
 const WALL_GAP = 0.25
 const INTRO_MS = 1800
@@ -75,6 +76,7 @@ async function bootstrap(): Promise<void> {
     onMicroscopeChanged: () => microscope.refresh(),
     onMicroscopeFrame: () => microscope.tick(),
   })
+  new TouchMove(hud, engine.rig)
   const microscope = new MicroscopePanel(hud, lab.bio.session, (id) => {
     lab.bio.mount(id)
     engine.invalidate()

@@ -243,6 +243,7 @@ function template(): string {
             <button id="btn-reset" title="Phím R" class="hud-btn col-span-2">Đặt lại phòng</button>
           </div>
           <p class="leading-relaxed text-slate-400">Kéo để dời dụng cụ và ghế. Đang kéo bình mà giữ Shift (hoặc chuột phải) rê ngang, hay lăn chuột, là nghiêng bình để tự rót; nhả Shift là dựng thẳng. W A S D để đi, lăn chuột để lại gần. H ẩn giao diện, C ngồi hoặc đứng, G thả rơi, B đèn, R đặt lại.</p>
+          <p class="leading-relaxed text-slate-400">Trên điện thoại, máy tính bảng: kéo cần tròn ở góc dưới bên trái để đi, giữ nút ▲ ▼ bên phải để lên xuống, kéo một ngón để nhìn quanh, chụm hoặc mở hai ngón để lại gần. Đang kéo bình thì đặt thêm ngón thứ hai rê ngang để nghiêng rót.</p>
         </div>
       </div>
       <div class="hud-card pointer-events-auto shrink-0 p-1 transition-opacity hover:opacity-100">

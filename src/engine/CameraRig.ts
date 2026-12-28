@@ -14,7 +14,7 @@ const MAX_POLAR = Math.PI * 0.56
 const TABLE_TARGET_Y = 0.85
 const EYE_MIN_Y = 1.02
 
-/** Camera: xoay quanh điểm nhìn, đi bằng WASD/QE, bay mượt tới góc nhìn định sẵn, luôn ở trong phòng. */
+/** Camera: xoay quanh điểm nhìn, đi bằng WASD/QE hoặc cần điều khiển ảo, bay mượt tới góc nhìn định sẵn, luôn ở trong phòng. */
 export class CameraRig {
   readonly controls: OrbitControls
   private readonly camera: THREE.PerspectiveCamera
@@ -26,6 +26,8 @@ export class CameraRig {
   private readonly forward = new THREE.Vector3()
   private readonly right = new THREE.Vector3()
   private readonly move = new THREE.Vector3()
+  /** Cần điều khiển ảo trên màn hình cảm ứng: x sang phải, y tiến tới, lift lên trên; mỗi trục -1..1. */
+  private readonly stick = { x: 0, y: 0, lift: 0 }
 
   constructor(camera: THREE.PerspectiveCamera, dom: HTMLElement, bounds: THREE.Box3) {
     this.camera = camera
@@ -61,7 +63,7 @@ export class CameraRig {
       this.controls.target.lerp(this.tween.target, k)
       if (this.camera.position.distanceTo(this.tween.position) < 0.004) this.tween = null
     }
-    if (this.keys.size > 0) this.walk(dt)
+    if (this.keys.size > 0 || this.stick.x || this.stick.y || this.stick.lift) this.walk(dt)
     this.controls.maxPolarAngle = this.lowestAngle()
     this.controls.update()
     this.camera.position.clamp(this.bounds.min, this.bounds.max)
@@ -83,6 +85,14 @@ export class CameraRig {
     this.tween = null
   }
 
+  /** Đi bằng cần điều khiển ảo (thay cho WASD/QE khi không có bàn phím). Đặt về 0 để dừng. */
+  setStick(x: number, y: number, lift = this.stick.lift): void {
+    const clamp = (v: number) => THREE.MathUtils.clamp(v, -1, 1)
+    this.stick.x = clamp(x)
+    this.stick.y = clamp(y)
+    this.stick.lift = clamp(lift)
+  }
+
   private lowestAngle(): number {
     const { target } = this.controls
     if (target.y < TABLE_TARGET_Y) return MAX_POLAR
@@ -92,13 +102,14 @@ export class CameraRig {
 
   private walk(dt: number): void {
     const step = WALK_SPEED * dt
-    const axis = (plus: string, minus: string) => Number(this.keys.has(plus)) - Number(this.keys.has(minus))
+    const key = (plus: string, minus: string) => Number(this.keys.has(plus)) - Number(this.keys.has(minus))
+    const axis = (plus: string, minus: string, analog: number) => THREE.MathUtils.clamp(key(plus, minus) + analog, -1, 1)
     this.camera.getWorldDirection(this.forward).setY(0).normalize()
     this.right.crossVectors(this.forward, THREE.Object3D.DEFAULT_UP)
     this.move
-      .set(0, axis('KeyE', 'KeyQ') * step * 0.7, 0)
-      .addScaledVector(this.forward, axis('KeyW', 'KeyS') * step)
-      .addScaledVector(this.right, axis('KeyD', 'KeyA') * step)
+      .set(0, axis('KeyE', 'KeyQ', this.stick.lift) * step * 0.7, 0)
+      .addScaledVector(this.forward, axis('KeyW', 'KeyS', this.stick.y) * step)
+      .addScaledVector(this.right, axis('KeyD', 'KeyA', this.stick.x) * step)
     if (this.move.lengthSq() === 0) return
     this.tween = null
     // Chặn ở tường trước khi dời điểm nhìn, để camera và điểm nhìn không lệch nhau
@@ -112,7 +123,10 @@ export class CameraRig {
     if (MOVE_KEYS.has(e.code) && !e.ctrlKey && !e.metaKey) this.keys.add(e.code)
   }
   private onKeyUp = (e: KeyboardEvent): void => void this.keys.delete(e.code)
-  private onBlur = (): void => this.keys.clear()
+  private onBlur = (): void => {
+    this.keys.clear()
+    this.setStick(0, 0, 0)
+  }
 
   dispose(): void {
     window.removeEventListener('keydown', this.onKeyDown)
