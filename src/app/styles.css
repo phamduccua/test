@@ -40,3 +40,245 @@ body,
     @apply border-cyan-400/50 bg-cyan-500/20 text-cyan-100;
   }
 }
+
+/* ---------- Cửa vào phòng thí nghiệm (src/ui/LabDoor.ts) ---------- */
+.lab-door {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lab-door.is-ready {
+  cursor: pointer;
+}
+.door-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  will-change: transform;
+}
+.door-left {
+  left: 0;
+}
+.door-right {
+  right: 0;
+}
+/* Mép cửa sát khe tối hơn để thấy độ dày của cánh cửa */
+.door-half::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+}
+.door-left::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.55), transparent);
+}
+.door-right::after {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.55), transparent);
+}
+.door-face {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 200%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.22), transparent 55%),
+    radial-gradient(circle at 50% 50%, #0b2547 0%, #050d1d 65%, #02060f 100%);
+}
+.door-left .door-face {
+  left: 0;
+}
+.door-right .door-face {
+  right: 0;
+}
+.door-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #22d3ee;
+  animation: door-hue 4.2s linear infinite;
+}
+.door-glow {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.door-glow .door-faint {
+  stroke-width: 3;
+  opacity: 0.35;
+}
+.door-node {
+  fill: currentColor;
+}
+.door-word {
+  font: 800 54px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 6px;
+  fill: #14325c;
+}
+.door-sub {
+  font: 700 24px/1 Inter, system-ui, sans-serif;
+  letter-spacing: 8px;
+  fill: #1e4a80;
+}
+@keyframes door-hue {
+  0%,
+  100% {
+    color: #22d3ee;
+  }
+  33% {
+    color: #f472b6;
+  }
+  66% {
+    color: #a78bfa;
+  }
+}
+.door-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, #fff 18%, #fff 82%, transparent);
+  box-shadow:
+    0 0 18px 6px rgba(186, 240, 255, 0.9),
+    0 0 60px 20px rgba(125, 211, 252, 0.6);
+}
+.door-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #e2e8f0;
+  text-align: center;
+}
+.door-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(4vh, 20px);
+  margin: 0;
+  padding: 0 16px;
+  font-size: clamp(18px, 2.6vw, 30px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 2px 0 #0b2547,
+    0 0 18px rgba(34, 211, 238, 0.7);
+}
+/* Vùng chạm phủ đúng đĩa logo: bán kính đĩa = 0,2 × cạnh ngắn của màn hình */
+.door-press {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(40vw, 40vh);
+  height: min(40vw, 40vh);
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.door-press:disabled {
+  cursor: default;
+}
+.door-press:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 6px;
+}
+.door-hand {
+  position: absolute;
+  right: -6%;
+  bottom: 24%;
+  width: 26%;
+  height: 26%;
+  fill: rgba(255, 255, 255, 0.85);
+  stroke: #14325c;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));
+}
+.is-ready .door-hand {
+  animation: door-tap 1.6s ease-in-out infinite;
+}
+@keyframes door-tap {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(0, 0) scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-8%, -8%) scale(0.92);
+  }
+}
+.door-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + min(20vw, 20vh) + 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  font-size: 14px;
+}
+.door-status p {
+  margin: 0;
+  max-width: 28rem;
+  text-shadow: 0 1px 4px #000;
+}
+.is-ready .door-status p {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  animation: door-blink 1.6s ease-in-out infinite;
+}
+.is-failed .door-status p {
+  color: #fecaca;
+}
+@keyframes door-blink {
+  50% {
+    opacity: 0.55;
+  }
+}
+.door-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(103, 232, 249, 0.3);
+  border-top-color: #67e8f9;
+  animation: door-spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .door-art,
+  .is-ready .door-hand,
+  .is-ready .door-status p {
+    animation: none;
+  }
+  .is-ready .door-hand {
+    opacity: 0.9;
+  }
+}
+@keyframes door-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Giao diện điều khiển chỉ hiện sau khi đã qua cửa */
+:has(> .lab-door) > :not(.lab-door) {
+  opacity: 0;
+}

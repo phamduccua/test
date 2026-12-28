@@ -5,6 +5,7 @@ import { DEMO_EXPERIMENTS } from '../lab/data/demos'
 import { POUR_RANGE_ML, type LabSnapshot, type ReactionLogEntry } from '../lab/LabScene'
 import { toDisplay } from '../chem/index'
 import { escapeHtml, must, number, press } from './dom'
+import { LabDoor, doorTemplate } from './LabDoor'
 
 export interface LabUIHandlers {
   onCameraPreset(preset: CameraPreset): void
@@ -35,11 +36,13 @@ export class LabUI {
   private readonly handlers: LabUIHandlers
   private shownLog: ReactionLogEntry[] | null = null
   private hidden = false
+  private door: LabDoor | null
 
   constructor(container: HTMLElement, handlers: LabUIHandlers) {
     this.root = container
     this.handlers = handlers
     this.root.innerHTML = template()
+    this.door = new LabDoor(this.el('lab-loading'))
     this.bind()
   }
 
@@ -113,16 +116,18 @@ export class LabUI {
     b.parentElement!.classList.toggle('opacity-40', hidden)
   }
 
-  setLoading(message: string | null, failed = false): void {
-    const overlay = this.root.querySelector('#lab-loading')
-    if (!overlay) return
-    if (message === null) {
-      overlay.classList.add('opacity-0', 'pointer-events-none')
-      setTimeout(() => overlay.remove(), 500)
-      return
-    }
-    this.el('lab-loading-msg').textContent = message
-    if (failed) this.el('lab-spinner').classList.add('hidden')
+  setLoading(message: string, failed = false): void {
+    this.door?.setStatus(message, failed)
+  }
+
+  /** Tải xong: đợi người dùng chạm vào cửa rồi mở cửa vào phòng. `onEnter` chạy ngay lúc chạm. */
+  async enterLab(viewport: HTMLElement, onEnter: () => void): Promise<void> {
+    if (!this.door) return
+    await this.door.waitForEntry()
+    onEnter()
+    await this.door.open(viewport)
+    this.door = null
+    for (const el of this.root.children) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' })
   }
 
   updateStats(s: EngineStats): void {
@@ -210,11 +215,7 @@ function logCard({ actor, target, time, result: r }: ReactionLogEntry): string {
 
 function template(): string {
   return `
-    <div id="lab-loading" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 transition-opacity duration-500">
-      <div id="lab-spinner" class="mb-4 h-12 w-12 animate-spin rounded-full border-2 border-cyan-400/30 border-t-cyan-400"></div>
-      <h1 class="text-lg font-semibold text-slate-100">Phòng thí nghiệm Hóa – Sinh 3D</h1>
-      <p id="lab-loading-msg" class="mt-1.5 max-w-md px-6 text-center text-sm text-slate-300" role="status"></p>
-    </div>
+    ${doorTemplate('Phòng thí nghiệm Hóa – Sinh 3D')}
     <div id="ui-tip" class="hud-card pointer-events-none fixed left-0 top-0 z-40 hidden px-2 py-1 text-xs text-white"></div>
 
     <header class="pointer-events-none fixed inset-x-2.5 top-2.5 z-20 flex items-start justify-between gap-2">

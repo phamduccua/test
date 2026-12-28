@@ -12,7 +12,8 @@ import { MicroscopePanel } from '../ui/MicroscopePanel'
 import { TouchMove } from '../ui/TouchMove'
 
 const WALL_GAP = 0.25
-const INTRO_MS = 1800
+/** Sau khi cửa mở: nhìn trọn phòng một thoáng rồi ngồi vào bàn. */
+const INTRO_MS = 900
 const SLOW_FPS = 20
 /** Số lần báo liên tiếp (mỗi lần 0,5 giây) trước khi coi là máy chậm. */
 const SLOW_REPORTS = 6
@@ -22,7 +23,7 @@ function cameraBounds(): THREE.Box3 {
   return new THREE.Box3(new THREE.Vector3(x0 + WALL_GAP, 0.3, z0 + WALL_GAP), new THREE.Vector3(x1 - WALL_GAP, h - 0.45, z1 - WALL_GAP))
 }
 
-/** Cho thấy cả phòng một thoáng rồi ngồi vào bàn. Người dùng chạm vào trước thì thôi. */
+/** Vào cửa xong, cho thấy cả phòng một thoáng rồi ngồi vào bàn. Người dùng chạm vào trước thì thôi. */
 function sitDownAfterIntro(lab: LabScene): void {
   const events = ['pointerdown', 'keydown', 'wheel'] as const
   const stop = () => {
@@ -99,9 +100,9 @@ async function bootstrap(): Promise<void> {
       slowReports = stats.fps < SLOW_FPS ? slowReports + 1 : 0
       if (slowReports === SLOW_REPORTS) ui.suggestLighter(stats.fps)
     })
-    ui.setLoading(null)
-    sitDownAfterIntro(lab)
     if (import.meta.env.DEV) Object.assign(window, { __lab: { engine, lab, physics } })
+    await ui.enterLab(viewport, () => lab.playCue('burnerOn', 0.3))
+    sitDownAfterIntro(lab)
   } catch (err) {
     console.error('[lab] Không khởi động được:', err)
     ui.setLoading(`Không mở được phòng thí nghiệm: ${err instanceof Error ? err.message : String(err)}`, true)

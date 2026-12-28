@@ -5,7 +5,7 @@ import type { CameraPose } from '../engine/CameraRig'
 import type { LabEngine } from '../engine/LabEngine'
 import type { PhysicsWorld, SurfaceHit } from '../physics/PhysicsWorld'
 import { burnerStationShapes, rackShapes, shapesFor } from '../physics/propShapes'
-import { LabSoundFx } from './audio/LabSoundFx'
+import { LabSoundFx, type LabSoundName } from './audio/LabSoundFx'
 import type { SpecimenId } from '../bio/index'
 import { BioStation, type BioHit } from './bio/BioStation'
 import {
@@ -1216,6 +1216,11 @@ export class LabScene {
   setPourMl(ml: number): void {
     this.pourMl = THREE.MathUtils.clamp(Math.round(ml * 10) / 10, POUR_RANGE_ML.min, POUR_RANGE_ML.max)
     this.uiDirty = true
+  }
+
+  /** Phát một âm ngoài thao tác trong phòng (ví dụ tiếng cửa mở lúc vào lab). Tôn trọng tắt tiếng. */
+  playCue(name: LabSoundName, volume?: number): void {
+    this.sound.play(name, volume)
   }
 
   toggleMute(): void {
