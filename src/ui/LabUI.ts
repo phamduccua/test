@@ -89,6 +89,7 @@ export class LabUI {
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
       if (e.code === 'KeyH') this.setHidden(!this.hidden)
+      else if (e.code === 'KeyM') this.handlers.onToggleMute()
       else if (e.code === 'Escape') this.toggleMenu(null)
     })
   }
@@ -158,7 +159,9 @@ export class LabUI {
     const burner = this.el('btn-burner')
     burner.textContent = s.burnerLit ? 'Tắt đèn Bunsen' : 'Bật đèn Bunsen'
     burner.setAttribute('aria-pressed', String(s.burnerLit))
-    this.el('btn-mute').textContent = s.muted ? 'Bật tiếng' : 'Tắt tiếng'
+    const mute = this.el('btn-mute')
+    mute.textContent = s.muted ? '🔇 Bật tiếng' : '🔊 Tắt tiếng'
+    mute.setAttribute('aria-pressed', String(s.muted))
     press(this.all('[data-ml]'), (b) => Number(b.dataset.ml) === s.pourMl)
     const ml = this.el<HTMLInputElement>('ui-ml')
     if (document.activeElement !== ml) ml.value = String(s.pourMl).replace('.', ',')
@@ -238,16 +241,16 @@ function template(): string {
           </label>
           <p class="flex justify-between"><span id="ui-backend"></span><span id="ui-fps" class="tabular-nums"></span></p>
           <div class="grid grid-cols-2 gap-1">
-            <button id="btn-burner" title="Phím B" class="hud-btn"></button>
-            <button id="btn-mute" class="hud-btn"></button>
+            <button id="btn-burner" title="Phím B" class="hud-btn col-span-2"></button>
             <button id="btn-touch" title="Cần tròn để đi và nút ▲ ▼ trên màn hình, cho điện thoại hoặc bảng tương tác" class="hud-btn col-span-2"></button>
             <button id="btn-reset" title="Phím R" class="hud-btn col-span-2">Đặt lại phòng</button>
           </div>
-          <p class="leading-relaxed text-slate-400">Kéo để dời dụng cụ và ghế. Đang kéo bình mà giữ Shift (hoặc chuột phải) rê ngang, hay lăn chuột, là nghiêng bình để tự rót; nhả Shift là dựng thẳng. W A S D để đi, lăn chuột để lại gần. H ẩn giao diện, C ngồi hoặc đứng, G thả rơi, B đèn, R đặt lại.</p>
+          <p class="leading-relaxed text-slate-400">Kéo để dời dụng cụ và ghế. Đang kéo bình mà giữ Shift (hoặc chuột phải) rê ngang, hay lăn chuột, là nghiêng bình để tự rót; nhả Shift là dựng thẳng. W A S D để đi, lăn chuột để lại gần. H ẩn giao diện, M tắt hoặc bật tiếng, C ngồi hoặc đứng, G thả rơi, B đèn, R đặt lại.</p>
           <p class="leading-relaxed text-slate-400">Trên điện thoại, máy tính bảng, bảng tương tác: kéo cần tròn ở góc dưới bên trái để đi, giữ nút ▲ ▼ bên phải để lên xuống, kéo một ngón để nhìn quanh, chụm hoặc mở hai ngón để lại gần. Đang kéo bình thì đặt thêm ngón thứ hai rê ngang để nghiêng rót. Nếu bảng không tự hiện cần điều khiển, bấm nút “Cần điều khiển” ở trên để chọn Luôn hiện.</p>
         </div>
       </div>
-      <div class="hud-card pointer-events-auto shrink-0 p-1 transition-opacity hover:opacity-100">
+      <div class="hud-card pointer-events-auto flex shrink-0 gap-1 p-1 transition-opacity hover:opacity-100">
+        <button id="btn-mute" title="Phím M" class="hud-btn"></button>
         <button id="btn-hide" title="Phím H" class="hud-btn">Ẩn giao diện</button>
       </div>
     </header>
