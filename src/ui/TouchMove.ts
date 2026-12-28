@@ -13,10 +13,24 @@ const DEAD_ZONE = 0.12
 const FOOTER_GAP_PX = 12
 /** Có màn hình cảm ứng (điện thoại, máy tính bảng, laptop cảm ứng). */
 const TOUCH_QUERY = '(any-pointer: coarse)'
+/** Nơi nhớ lựa chọn bật/tắt của người dùng giữa các lần mở trang. */
+const MODE_KEY = 'lab.touchMove'
+
+/** auto: hiện khi phát hiện chạm hoặc bút; on/off: người dùng ép bật/tắt (bảng tương tác giả làm chuột). */
+export type TouchMoveMode = 'auto' | 'on' | 'off'
+const NEXT_MODE: Record<TouchMoveMode, TouchMoveMode> = { auto: 'on', on: 'off', off: 'auto' }
+const MODE_LABEL: Record<TouchMoveMode, string> = { auto: 'Tự động', on: 'Luôn hiện', off: 'Ẩn' }
+
+/** Có hiện cần điều khiển không, theo chế độ người dùng chọn và việc đã phát hiện màn hình chạm/bút. */
+export function touchMoveVisible(mode: TouchMoveMode, touchDetected: boolean): boolean {
+  return mode === 'on' || (mode === 'auto' && touchDetected)
+}
 
 /**
  * Cần điều khiển ảo thay cho W A S D / Q E trên máy không có bàn phím:
- * cần tròn bên trái để đi, hai nút bên phải để lên xuống. Chỉ hiện khi có màn hình cảm ứng.
+ * cần tròn bên trái để đi, hai nút bên phải để lên xuống.
+ * Tự hiện khi có màn hình cảm ứng, hoặc ngay khi có lần chạm/bút đầu tiên (bảng tương tác chiếu từ máy tính);
+ * nút bật/tắt cho bảng chỉ giả làm chuột, nơi trình duyệt không biết đó là màn hình chạm.
  */
 export class TouchMove {
   private readonly root: HTMLElement
@@ -29,8 +43,12 @@ export class TouchMove {
   private lift = 0
   private stickPointer: number | null = null
   private readonly footerWatch: ResizeObserver | null = null
+  private mode: TouchMoveMode = readMode()
+  /** Đã thấy chạm hoặc bút: tin là màn hình chạm dù trình duyệt không báo (coarse) lúc mở trang. */
+  private sawTouch = navigator.maxTouchPoints > 0
+  private readonly toggle: HTMLElement | null
 
-  constructor(container: HTMLElement, target: TouchMoveTarget) {
+  constructor(container: HTMLElement, target: TouchMoveTarget, toggle: HTMLElement | null = null) {
     this.target = target
     this.root = document.createElement('div')
     this.root.innerHTML = template()
@@ -39,6 +57,9 @@ export class TouchMove {
     this.knob = must(this.root, '#touch-knob')
     this.bindStick()
     for (const b of this.root.querySelectorAll<HTMLElement>('[data-lift]')) this.bindLift(b, Number(b.dataset.lift))
+    this.toggle = toggle
+    toggle?.addEventListener('click', this.cycleMode)
+    window.addEventListener('pointerdown', this.onAnyPointer, { capture: true, passive: true })
     this.media.addEventListener('change', this.onMedia)
     this.onMedia()
     // Chân trang cao lên khi hiện bảng lượng rót hoặc gợi ý dài: đẩy cần lên theo để không bị che
@@ -55,9 +76,26 @@ export class TouchMove {
   }
 
   private onMedia = (): void => {
-    const touch = this.media.matches
-    for (const el of this.root.querySelectorAll('[data-hud]')) el.classList.toggle('hidden', !touch)
-    if (!touch) this.release()
+    const show = touchMoveVisible(this.mode, this.sawTouch || this.media.matches)
+    for (const el of this.root.querySelectorAll('[data-hud]')) el.classList.toggle('hidden', !show)
+    if (!show) this.release()
+    if (this.toggle) this.toggle.textContent = `Cần điều khiển: ${MODE_LABEL[this.mode]}`
+  }
+
+  private onAnyPointer = (e: PointerEvent): void => {
+    if (this.sawTouch || (e.pointerType !== 'touch' && e.pointerType !== 'pen')) return
+    this.sawTouch = true
+    this.onMedia()
+  }
+
+  private cycleMode = (): void => {
+    this.mode = NEXT_MODE[this.mode]
+    try {
+      localStorage.setItem(MODE_KEY, this.mode)
+    } catch {
+      // chế độ riêng tư chặn lưu: vẫn áp dụng trong phiên này
+    }
+    this.onMedia()
   }
 
   private bindStick(): void {
@@ -143,10 +181,22 @@ export class TouchMove {
 
   dispose(): void {
     this.media.removeEventListener('change', this.onMedia)
+    window.removeEventListener('pointerdown', this.onAnyPointer, { capture: true })
+    this.toggle?.removeEventListener('click', this.cycleMode)
     this.footerWatch?.disconnect()
     this.release()
     this.root.remove()
   }
+}
+
+function readMode(): TouchMoveMode {
+  try {
+    const saved = localStorage.getItem(MODE_KEY)
+    if (saved === 'on' || saved === 'off' || saved === 'auto') return saved
+  } catch {
+    // không đọc được bộ nhớ: dùng mặc định
+  }
+  return 'auto'
 }
 
 function template(): string {

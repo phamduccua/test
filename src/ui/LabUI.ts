@@ -240,10 +240,11 @@ function template(): string {
           <div class="grid grid-cols-2 gap-1">
             <button id="btn-burner" title="Phím B" class="hud-btn"></button>
             <button id="btn-mute" class="hud-btn"></button>
+            <button id="btn-touch" title="Cần tròn để đi và nút ▲ ▼ trên màn hình, cho điện thoại hoặc bảng tương tác" class="hud-btn col-span-2"></button>
             <button id="btn-reset" title="Phím R" class="hud-btn col-span-2">Đặt lại phòng</button>
           </div>
           <p class="leading-relaxed text-slate-400">Kéo để dời dụng cụ và ghế. Đang kéo bình mà giữ Shift (hoặc chuột phải) rê ngang, hay lăn chuột, là nghiêng bình để tự rót; nhả Shift là dựng thẳng. W A S D để đi, lăn chuột để lại gần. H ẩn giao diện, C ngồi hoặc đứng, G thả rơi, B đèn, R đặt lại.</p>
-          <p class="leading-relaxed text-slate-400">Trên điện thoại, máy tính bảng: kéo cần tròn ở góc dưới bên trái để đi, giữ nút ▲ ▼ bên phải để lên xuống, kéo một ngón để nhìn quanh, chụm hoặc mở hai ngón để lại gần. Đang kéo bình thì đặt thêm ngón thứ hai rê ngang để nghiêng rót.</p>
+          <p class="leading-relaxed text-slate-400">Trên điện thoại, máy tính bảng, bảng tương tác: kéo cần tròn ở góc dưới bên trái để đi, giữ nút ▲ ▼ bên phải để lên xuống, kéo một ngón để nhìn quanh, chụm hoặc mở hai ngón để lại gần. Đang kéo bình thì đặt thêm ngón thứ hai rê ngang để nghiêng rót. Nếu bảng không tự hiện cần điều khiển, bấm nút “Cần điều khiển” ở trên để chọn Luôn hiện.</p>
         </div>
       </div>
       <div class="hud-card pointer-events-auto shrink-0 p-1 transition-opacity hover:opacity-100">

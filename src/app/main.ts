@@ -76,7 +76,7 @@ async function bootstrap(): Promise<void> {
     onMicroscopeChanged: () => microscope.refresh(),
     onMicroscopeFrame: () => microscope.tick(),
   })
-  new TouchMove(hud, engine.rig)
+  new TouchMove(hud, engine.rig, hud.querySelector<HTMLElement>('#btn-touch'))
   const microscope = new MicroscopePanel(hud, lab.bio.session, (id) => {
     lab.bio.mount(id)
     engine.invalidate()
